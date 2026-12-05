@@ -1,0 +1,45 @@
+# Firebase local files
+.firebase/
+.firebaserc
+firebase-debug.log*
+
+# Personal Firebase configuration
+config.js
+
+# Generated hosting files
+public/
+
+# Dependencies
+node_modules/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*serviceAccount*.json
+*service-account*.json
+*.pem
+*.key
+
+# Personal data and backups
+data/
+backups/
+exports/
+*backup*.json
+*export*.json
+*ledger*.json
+*.csv
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
+# Internal development documents
+TEST-RESULTS.txt
+UPGRADE-README.txt

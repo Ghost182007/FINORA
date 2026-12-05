@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import {diff,applyPatch,overlay} from './offline-ledger.js';import {calculate,validate} from './engine.js';
+const tx=(id,amount=1000,type='expense')=>({id,amount,type,wallet:'Bank / UPI',date:'2026-12-05T05:00:00.000Z',created:1,person:'',to:'',deleted:false});
+const a=tx('a',85000,'opening'),b=tx('b'),c=tx('c',2000);const base=[a];const p=diff(base,[a,b]);const remote=[a,c];assert.deepEqual(applyPatch(remote,p),[a,c,b]);assert.deepEqual(applyPatch(applyPatch(remote,p),p),[a,c,b]);console.log('PASS independent changes and retry');
+const edited={...b,amount:1200};const e=diff([a,b],[a,edited]);assert.deepEqual(applyPatch([a,b],e),[a,edited]);assert.throws(()=>applyPatch([a,{...b,amount:1800}],e),/Conflict/);console.log('PASS edit and conflict');
+const del=diff([a,edited],[a,{...edited,deleted:true}]);assert.equal(calculate(applyPatch([a,edited],del)).total,85000);console.log('PASS delete');
+const state=JSON.parse(JSON.stringify({base,queue:[{patch:p},{patch:e}]}));assert.deepEqual(overlay(state),[a,edited]);assert.equal(validate(overlay(state)).total,83800);console.log('PASS queue survives serialization, correct balance');
+const loan={...tx('loan',5000,'lend'),person:'Test'},repay={...tx('repay',4000,'receive'),person:'Test',created:2};const pp=diff([a,loan],[a,loan,repay]);assert.throws(()=>validate(applyPatch([a,loan,{...repay,id:'another',amount:3000}],pp)),/Repayment exceeds/);console.log('PASS conflicting repayment rejected');
